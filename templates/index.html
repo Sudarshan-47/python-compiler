@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Python Study Compiler</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<nav>
+    <h1>🐍 Python Data Structures Lab</h1>
+</nav>
+
+<div class="layout">
+
+    <!-- LEFT PANEL -->
+    <aside class="menu">
+        <button onclick="loadDS('list')">List</button>
+        <button onclick="loadDS('tuple')">Tuple</button>
+        <button onclick="loadDS('set')">Set</button>
+        <button onclick="loadDS('string')">String</button>
+    </aside>
+
+    <!-- MAIN PANEL -->
+    <section class="main">
+
+        <!-- DEFINITION -->
+        <div class="glass">
+            <h2 id="title">Choose a Data Structure</h2>
+            <p id="definition"></p>
+            <ul id="points"></ul>
+        </div>
+
+        <!-- OPERATIONS -->
+        <div class="glass">
+            <h3>Operations / Functions</h3>
+            <div id="operations"></div>
+        </div>
+
+        <!-- OPERATION INFO -->
+        <div class="glass">
+            <h3>Operation Explanation</h3>
+            <div id="opInfo">Click any operation to see explanation.</div>
+        </div>
+
+        <!-- PRACTICE -->
+        <div class="glass">
+            <h3>Practice Code</h3>
+            <textarea id="code"></textarea>
+            <button class="run" onclick="runCode()">▶ Run</button>
+        </div>
+
+        <!-- OUTPUT -->
+        <div class="glass output">
+            <h3>Output / Error</h3>
+            <pre id="output">Waiting...</pre>
+        </div>
+
+    </section>
+</div>
+
+<script>
+const DATA = {
+list: {
+    def: "List is an ordered, mutable collection that allows duplicate elements.",
+    points: [
+        "Defined using []",
+        "Supports indexing & slicing",
+        "Elements can be changed"
+    ],
+    ops: [
+        ["append()", "Adds element at end", "l=[1,2]\nl.append(3)"],
+        ["insert()", "Insert at index", "l=[1,2]\nl.insert(1,10)"],
+        ["remove()", "Remove by value", "l=[1,2,3]\nl.remove(2)"],
+        ["pop()", "Remove by index", "l=[1,2,3]\nl.pop()"],
+        ["sort()", "Sort list", "l=[3,1,2]\nl.sort()"],
+        ["reverse()", "Reverse list", "l=[1,2,3]\nl.reverse()"],
+        ["count()", "Count occurrences", "l=[1,2,2]\nresult=l.count(2)"],
+        ["index()", "Find index", "l=[1,2,3]\nresult=l.index(2)"],
+        ["len()", "Length of list", "l=[1,2,3]\nresult=len(l)"]
+    ]
+},
+tuple: {
+    def: "Tuple is an ordered, immutable collection.",
+    points: [
+        "Defined using ()",
+        "Cannot be modified",
+        "Faster than list"
+    ],
+    ops: [
+        ["count()", "Count value", "t=(1,2,2)\nresult=t.count(2)"],
+        ["index()", "Find index", "t=(1,2,3)\nresult=t.index(2)"],
+        ["len()", "Length of tuple", "t=(1,2,3)\nresult=len(t)"]
+    ]
+},
+set: {
+    def: "Set is an unordered collection of unique elements.",
+    points: [
+        "Defined using {}",
+        "No duplicates",
+        "Supports mathematical operations"
+    ],
+    ops: [
+        ["add()", "Add element", "s={1,2}\ns.add(3)"],
+        ["remove()", "Remove element", "s={1,2,3}\ns.remove(2)"],
+        ["union()", "Union of sets", "a={1,2}\nb={2,3}\nresult=a.union(b)"],
+        ["intersection()", "Common elements", "a={1,2}\nb={2,3}\nresult=a.intersection(b)"],
+        ["difference()", "Difference", "a={1,2,3}\nb={2}\nresult=a.difference(b)"]
+    ]
+},
+string: {
+    def: "String is an immutable sequence of characters.",
+    points: [
+        "Defined using quotes",
+        "Supports slicing",
+        "Used for text processing"
+    ],
+    ops: [
+        ["upper()", "Uppercase", "s='python'\nresult=s.upper()"],
+        ["lower()", "Lowercase", "s='PY'\nresult=s.lower()"],
+        ["replace()", "Replace text", "s='hi'\nresult=s.replace('h','H')"],
+        ["split()", "Split string", "s='a b c'\nresult=s.split()"],
+        ["count()", "Count char", "s='hello'\nresult=s.count('l')"],
+        ["startswith()", "Check start", "s='python'\nresult=s.startswith('py')"]
+    ]
+}
+};
+
+function loadDS(type) {
+    const d = DATA[type];
+    document.getElementById("title").innerText = type.toUpperCase();
+    document.getElementById("definition").innerText = d.def;
+    document.getElementById("points").innerHTML =
+        d.points.map(p => `<li>${p}</li>`).join("");
+    document.getElementById("operations").innerHTML =
+        d.ops.map(o =>
+            `<button onclick="selectOp('${o[2].replace(/\n/g,';')}','${o[1]}')">${o[0]}</button>`
+        ).join("");
+}
+
+function selectOp(code, info) {
+    document.getElementById("code").value = code.replace(/;/g,"\n");
+    document.getElementById("opInfo").innerText = info;
+}
+
+function runCode() {
+    fetch("/run", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({code: document.getElementById("code").value})
+    })
+    .then(r => r.json())
+    .then(d => {
+        const o = document.getElementById("output");
+        o.innerText = d.output;
+        o.style.color = d.status === "error" ? "#ff6b6b" : "#7CFF7C";
+    });
+}
+</script>
+
+</body>
+</html>
